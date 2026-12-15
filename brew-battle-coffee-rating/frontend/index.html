@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BREW BATTLE — Every Cup Has a Champion</title>
+    <meta
+      name="description"
+      content="Vote for your favorite specialty coffee in real time and track the live community leaderboard on BREW BATTLE."
+    />
+    <meta property="og:title" content="BREW BATTLE — Coffee Rating & Voting" />
+    <meta
+      property="og:description"
+      content="Every Cup Has a Champion. Cast your vote and follow live coffee rankings."
+    />
+    <meta property="og:type" content="website" />
+
+    <!--
+      PRODUCTION CONFIGURATION FOR NETLIFY + RENDER:
+      Replace the content attribute below with your deployed Render backend URL
+      (e.g. https://brew-battle-api.onrender.com) with NO trailing slash.
+      When served from localhost or 127.0.0.1, script.js automatically uses http://127.0.0.1:5000.
+    -->
+    <meta name="api-base-url" content="https://brew-battle-api.onrender.com" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar: Strict 3-Zone Contract -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark">BREW BATTLE</a>
+
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <a href="#contenders" class="nav-link">Contenders</a>
+          <a href="#leaderboard" class="nav-link">Leaderboard</a>
+          <a href="#analytics" class="nav-link">Analytics</a>
+          <a href="#about" class="nav-link">Craft</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-btn"
+            aria-label="Toggle dark and light theme"
+          >
+            <span id="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Dark Mode</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation" hidden>
+        <a href="#contenders" class="mobile-nav-link">Contenders</a>
+        <a href="#leaderboard" class="mobile-nav-link">Leaderboard</a>
+        <a href="#analytics" class="mobile-nav-link">Analytics</a>
+        <a href="#about" class="mobile-nav-link">Craft</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker">Every Cup Has a Champion.</p>
+            <h1 class="hero-title">Cast Your Vote in the Roast House Championship</h1>
+            <p class="hero-subtitle">
+              Six signature espresso and milk pours compete head-to-head. Every vote is recorded atomically in our live database and ranked instantaneously on the leaderboard.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#contenders" class="btn-primary">Vote for a Coffee</a>
+              <a href="#leaderboard" class="btn-secondary">View Top 3 Podium</a>
+            </div>
+
+            <div class="hero-metrics" aria-label="Live voting summary">
+              <div class="hero-metric">
+                <span class="metric-label">Total Votes Cast</span>
+                <strong id="hero-total-votes" class="metric-value tabular-nums">0</strong>
+              </div>
+              <div class="hero-metric">
+                <span class="metric-label">Current Leader</span>
+                <strong id="hero-leader-name" class="metric-value">—</strong>
+              </div>
+              <div class="hero-metric">
+                <span class="metric-label">Active Contenders</span>
+                <strong id="hero-contender-count" class="metric-value tabular-nums">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-spotlight" aria-label="Current Coffee Champion">
+            <div class="spotlight-media">
+              <img
+                id="spotlight-img"
+                src="./assets/cappuccino.jpg"
+                alt="Current leading coffee champion"
+                referrerpolicy="no-referrer"
+              />
+              <div class="spotlight-scrim"></div>
+              <div class="spotlight-overlay">
+                <p id="spotlight-kicker" class="spotlight-meta">Rank #1 · Live Leader</p>
+                <h2 id="spotlight-name" class="spotlight-name">Loading...</h2>
+              </div>
+            </div>
+            <div class="spotlight-footer">
+              <div class="spotlight-stats">
+                <span class="spotlight-stat-label">Recorded Votes</span>
+                <strong id="spotlight-votes" class="spotlight-stat-val tabular-nums">0</strong>
+              </div>
+              <button type="button" id="spotlight-vote-btn" class="btn-primary" disabled>
+                Vote for Leader
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Leaderboard & Analytics Section -->
+      <section id="leaderboard" class="section-band">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Live Standings</p>
+              <h2 class="section-title">Top 3 Leaderboard & Voting Analytics</h2>
+            </div>
+            <button type="button" id="refresh-btn" class="btn-outline">
+              Refresh Standings
+            </button>
+          </div>
+
+          <div class="standings-grid">
+            <!-- Top 3 Podium -->
+            <div class="surface-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Top 3 Coffee Podium</h3>
+                <span class="panel-meta">Updated from live database</span>
+              </div>
+              <div id="top3-list" class="top3-list" aria-live="polite"></div>
+            </div>
+
+            <!-- Voting Analytics -->
+            <div id="analytics" class="surface-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Voting Analytics</h3>
+                <span class="panel-meta">Share of total votes</span>
+              </div>
+
+              <div class="analytics-summary">
+                <div class="analytics-kpi">
+                  <span class="kpi-label">Total Votes</span>
+                  <strong id="analytics-total" class="kpi-value tabular-nums">0</strong>
+                </div>
+                <div class="analytics-kpi">
+                  <span class="kpi-label">Leader Share</span>
+                  <strong id="analytics-share" class="kpi-value tabular-nums">0%</strong>
+                </div>
+                <div class="analytics-kpi">
+                  <span class="kpi-label">Lead Margin</span>
+                  <strong id="analytics-margin" class="kpi-value tabular-nums">0</strong>
+                </div>
+              </div>
+
+              <div id="analytics-bars" class="analytics-bars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contenders Voting Grid -->
+      <section id="contenders" class="section-band section-alt">
+        <div class="container">
+          <div class="section-head contenders-head">
+            <div>
+              <p class="section-eyebrow">Roast Lineup</p>
+              <h2 class="section-title">Vote for Your Favorite Pour</h2>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="search-wrap">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search coffee by name..."
+                  aria-label="Search coffee by name"
+                />
+              </div>
+              <span id="results-meta" class="results-meta">Sorted by highest votes</span>
+            </div>
+          </div>
+
+          <!-- Error Banner -->
+          <div id="error-banner" class="error-banner" role="alert" hidden>
+            <div>
+              <strong id="error-banner-title">Unable to load coffee standings</strong>
+              <p id="error-banner-msg">Please verify the backend server is reachable and try again.</p>
+            </div>
+            <button type="button" id="retry-btn" class="btn-outline">Retry</button>
+          </div>
+
+          <!-- Loading Skeletons -->
+          <div id="loading-grid" class="coffee-grid" aria-label="Loading coffee items">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+
+          <!-- Empty Search State -->
+          <div id="empty-state" class="empty-state" hidden>
+            <h3 class="empty-title">No matching coffee found</h3>
+            <p id="empty-desc" class="empty-desc">Try searching for another classic roast or clear your filter.</p>
+            <button type="button" id="clear-search-btn" class="btn-outline">Clear Search</button>
+          </div>
+
+          <!-- Coffee Cards Grid -->
+          <div id="coffee-grid" class="coffee-grid"></div>
+        </div>
+      </section>
+
+      <!-- Craftsmanship / About Section -->
+      <section id="about" class="section-band">
+        <div class="container about-grid">
+          <div>
+            <p class="section-eyebrow">How It Works</p>
+            <h2 class="section-title">Every Vote Persists in Real Time</h2>
+            <p class="about-prose">
+              BREW BATTLE pairs artisanal espresso culture with a persistent SQLite voting engine. Every vote button dispatches an atomic database increment directly to our Flask REST API, ensuring rapid community voting stays accurate across every session and server restart.
+            </p>
+          </div>
+          <div class="about-list">
+            <div class="about-row">
+              <span class="about-num tabular-nums">01.</span>
+              <div>
+                <h3 class="about-row-title">Atomic Vote Counting</h3>
+                <p class="about-row-desc">Each tap increments the SQLite database directly so rapid clicks are never dropped.</p>
+              </div>
+            </div>
+            <div class="about-row">
+              <span class="about-num tabular-nums">02.</span>
+              <div>
+                <h3 class="about-row-title">Live Ranking Order</h3>
+                <p class="about-row-desc">Standings re-sort automatically from highest to lowest votes after every ballot.</p>
+              </div>
+            </div>
+            <div class="about-row">
+              <span class="about-num tabular-nums">03.</span>
+              <div>
+                <h3 class="about-row-title">Coffee Champion Spotlight</h3>
+                <p class="about-row-desc">The top-voted brew claims the Champion crown and lead share across the dashboard.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">BREW BATTLE</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="footer-tagline">Every Cup Has a Champion.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#contenders">Contenders</a>
+          <a href="#leaderboard">Leaderboard</a>
+          <a href="#analytics">Analytics</a>
+          <a href="#top">Back to Top</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Notification Toast Region -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
